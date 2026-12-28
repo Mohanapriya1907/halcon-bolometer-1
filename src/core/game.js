@@ -4,6 +4,7 @@ import { Renderer } from './renderer.js';
 import { StateMachine } from './stateMachine.js';
 import { CoveAtmosphere } from '../systems/atmosphere.js';
 import { CoveEnvironment } from '../systems/environment.js';
+import { RadiantSensor } from '../systems/radiantSensor.js';
 import { LevelManager } from '../levels/levelManager.js';
 import { Player } from '../entities/player.js';
 
@@ -16,6 +17,7 @@ export class Game {
     this.input = new InputManager(canvas);
     this.atmosphere = new CoveAtmosphere();
     this.environment = new CoveEnvironment();
+    this.sensor = new RadiantSensor();
     this.levels = new LevelManager();
     this.player = new Player(160, 380);
     this.stateMachine = new StateMachine(GameState.BOOT);
@@ -69,6 +71,7 @@ export class Game {
         this.atmosphere.update(dt);
         this.environment.update(dt);
         this.player.update(dt, this.input, level);
+        this.sensor.update(dt, this.input, this.player, level);
 
         if (
           this.input.wasKeyJustPressed('Escape') ||
@@ -82,6 +85,7 @@ export class Game {
         this.atmosphere.render(ctx, level);
         this.environment.render(ctx, level);
         this.player.render(ctx);
+        this.sensor.render(ctx);
         this._renderPlayingHud(ctx, level);
         this._renderPointerReticle(ctx);
       },
