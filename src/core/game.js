@@ -7,6 +7,7 @@ import { CoveEnvironment } from '../systems/environment.js';
 import { RadiantSensor } from '../systems/radiantSensor.js';
 import { BolometerNodeSystem } from '../systems/bolometerNodes.js';
 import { HeatSourceSystem } from '../systems/heatSources.js';
+import { ThermalMapHud } from '../systems/thermalMapHud.js';
 import { LevelManager } from '../levels/levelManager.js';
 import { Player } from '../entities/player.js';
 
@@ -22,6 +23,7 @@ export class Game {
     this.sensor = new RadiantSensor();
     this.bolometerNodes = new BolometerNodeSystem();
     this.heatSources = new HeatSourceSystem();
+    this.thermalMapHud = new ThermalMapHud();
     this.levels = new LevelManager();
     this.player = new Player(160, 380);
     this.stateMachine = new StateMachine(GameState.BOOT);
@@ -102,6 +104,7 @@ export class Game {
         this.player.render(ctx);
         this.sensor.render(ctx);
         this._renderPlayingHud(ctx, level);
+        this.thermalMapHud.render(ctx, this.heatSources, this.bolometerNodes);
         this._renderPointerReticle(ctx);
       },
     });
