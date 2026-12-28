@@ -6,6 +6,7 @@ import { CoveAtmosphere } from '../systems/atmosphere.js';
 import { CoveEnvironment } from '../systems/environment.js';
 import { RadiantSensor } from '../systems/radiantSensor.js';
 import { BolometerNodeSystem } from '../systems/bolometerNodes.js';
+import { HeatSourceSystem } from '../systems/heatSources.js';
 import { LevelManager } from '../levels/levelManager.js';
 import { Player } from '../entities/player.js';
 
@@ -20,6 +21,7 @@ export class Game {
     this.environment = new CoveEnvironment();
     this.sensor = new RadiantSensor();
     this.bolometerNodes = new BolometerNodeSystem();
+    this.heatSources = new HeatSourceSystem();
     this.levels = new LevelManager();
     this.player = new Player(160, 380);
     this.stateMachine = new StateMachine(GameState.BOOT);
@@ -57,6 +59,7 @@ export class Game {
           const firstPlat = level.platforms?.[0];
           this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
           this.bolometerNodes.loadLevel(level);
+          this.heatSources.loadLevel(level);
           this.stateMachine.transition(GameState.PLAYING, this);
         }
       },
@@ -76,6 +79,7 @@ export class Game {
         this.player.update(dt, this.input, level);
         this.sensor.update(dt, this.input, this.player, level);
         this.bolometerNodes.update(dt, this.sensor);
+        this.heatSources.update(dt, this.sensor);
 
         if (this.bolometerNodes.allActivated) {
           this.stateMachine.transition(GameState.LEVEL_COMPLETE, this);
@@ -93,6 +97,7 @@ export class Game {
         const level = this.levels.currentLevel;
         this.atmosphere.render(ctx, level);
         this.environment.render(ctx, level);
+        this.heatSources.render(ctx);
         this.bolometerNodes.render(ctx);
         this.player.render(ctx);
         this.sensor.render(ctx);
@@ -128,6 +133,7 @@ export class Game {
             const firstPlat = next.platforms?.[0];
             this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
             this.bolometerNodes.loadLevel(next);
+            this.heatSources.loadLevel(next);
             this.stateMachine.transition(GameState.PLAYING, this);
           } else {
             this.stateMachine.transition(GameState.TITLE, this);

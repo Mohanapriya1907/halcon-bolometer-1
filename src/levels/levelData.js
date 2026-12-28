@@ -48,6 +48,10 @@ export const LEVELS = [
       { id: 'eddy_west', x: 250, y: 432, radius: 18, detectionRange: 72, label: 'West Eddy' },
       { id: 'eddy_east', x: 765, y: 422, radius: 18, detectionRange: 72, label: 'East Eddy' },
     ],
+    heatSources: [
+      { id: 'vent_west', x: 115, y: 385, intensity: 0.85, detectionRange: 260, label: 'Thermal Vent I' },
+      { id: 'vent_east', x: 1145, y: 395, intensity: 1.0, detectionRange: 260, label: 'Thermal Vent II' },
+    ],
   },
   {
     id: 'sunken_observatory',
@@ -94,6 +98,11 @@ export const LEVELS = [
     nodes: [
       { id: 'basin_alpha', x: 215, y: 414, radius: 18, detectionRange: 76, label: 'Alpha Basin' },
       { id: 'basin_beta', x: 730, y: 402, radius: 18, detectionRange: 76, label: 'Beta Basin' },
+    ],
+    heatSources: [
+      { id: 'core_west', x: 110, y: 355, intensity: 0.9, detectionRange: 270, label: 'Chamber Core I' },
+      { id: 'core_mid', x: 640, y: 375, intensity: 1.0, detectionRange: 270, label: 'Chamber Core II' },
+      { id: 'core_east', x: 1135, y: 365, intensity: 0.95, detectionRange: 270, label: 'Chamber Core III' },
     ],
   },
 ];
