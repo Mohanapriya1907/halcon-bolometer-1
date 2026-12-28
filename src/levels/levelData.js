@@ -44,6 +44,10 @@ export const LEVELS = [
       { x: 495, y: 425, scale: 0.85, color: '#f6b86a', shards: 2 },
       { x: 1035, y: 415, scale: 1.15, color: '#6fe7db', shards: 4 },
     ],
+    nodes: [
+      { id: 'eddy_west', x: 250, y: 432, radius: 18, detectionRange: 72, label: 'West Eddy' },
+      { id: 'eddy_east', x: 765, y: 422, radius: 18, detectionRange: 72, label: 'East Eddy' },
+    ],
   },
   {
     id: 'sunken_observatory',
@@ -86,6 +90,10 @@ export const LEVELS = [
       { x: 470, y: 398, scale: 0.9, color: '#8b7dff', shards: 3 },
       { x: 780, y: 426, scale: 1.15, color: '#f6b86a', shards: 4 },
       { x: 1085, y: 388, scale: 1.2, color: '#8b7dff', shards: 4 },
+    ],
+    nodes: [
+      { id: 'basin_alpha', x: 215, y: 414, radius: 18, detectionRange: 76, label: 'Alpha Basin' },
+      { id: 'basin_beta', x: 730, y: 402, radius: 18, detectionRange: 76, label: 'Beta Basin' },
     ],
   },
 ];

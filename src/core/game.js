@@ -5,6 +5,7 @@ import { StateMachine } from './stateMachine.js';
 import { CoveAtmosphere } from '../systems/atmosphere.js';
 import { CoveEnvironment } from '../systems/environment.js';
 import { RadiantSensor } from '../systems/radiantSensor.js';
+import { BolometerNodeSystem } from '../systems/bolometerNodes.js';
 import { LevelManager } from '../levels/levelManager.js';
 import { Player } from '../entities/player.js';
 
@@ -18,6 +19,7 @@ export class Game {
     this.atmosphere = new CoveAtmosphere();
     this.environment = new CoveEnvironment();
     this.sensor = new RadiantSensor();
+    this.bolometerNodes = new BolometerNodeSystem();
     this.levels = new LevelManager();
     this.player = new Player(160, 380);
     this.stateMachine = new StateMachine(GameState.BOOT);
@@ -54,6 +56,7 @@ export class Game {
           const level = this.levels.currentLevel;
           const firstPlat = level.platforms?.[0];
           this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
+          this.bolometerNodes.loadLevel(level);
           this.stateMachine.transition(GameState.PLAYING, this);
         }
       },
@@ -72,6 +75,12 @@ export class Game {
         this.environment.update(dt);
         this.player.update(dt, this.input, level);
         this.sensor.update(dt, this.input, this.player, level);
+        this.bolometerNodes.update(dt, this.sensor);
+
+        if (this.bolometerNodes.allActivated) {
+          this.stateMachine.transition(GameState.LEVEL_COMPLETE, this);
+          return;
+        }
 
         if (
           this.input.wasKeyJustPressed('Escape') ||
@@ -84,6 +93,7 @@ export class Game {
         const level = this.levels.currentLevel;
         this.atmosphere.render(ctx, level);
         this.environment.render(ctx, level);
+        this.bolometerNodes.render(ctx);
         this.player.render(ctx);
         this.sensor.render(ctx);
         this._renderPlayingHud(ctx, level);
@@ -114,7 +124,10 @@ export class Game {
       update: () => {
         if (this.input.wasKeyJustPressed('Enter') || this.input.wasKeyJustPressed('Space')) {
           if (this.levels.hasNextLevel()) {
-            this.levels.nextLevel();
+            const next = this.levels.nextLevel();
+            const firstPlat = next.platforms?.[0];
+            this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
+            this.bolometerNodes.loadLevel(next);
             this.stateMachine.transition(GameState.PLAYING, this);
           } else {
             this.stateMachine.transition(GameState.TITLE, this);
