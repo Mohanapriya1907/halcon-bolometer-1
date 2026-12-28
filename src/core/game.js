@@ -8,6 +8,7 @@ import { RadiantSensor } from '../systems/radiantSensor.js';
 import { BolometerNodeSystem } from '../systems/bolometerNodes.js';
 import { HeatSourceSystem } from '../systems/heatSources.js';
 import { ThermalMapHud } from '../systems/thermalMapHud.js';
+import { DualBatterySystem } from '../systems/dualBattery.js';
 import { LevelManager } from '../levels/levelManager.js';
 import { Player } from '../entities/player.js';
 
@@ -24,6 +25,7 @@ export class Game {
     this.bolometerNodes = new BolometerNodeSystem();
     this.heatSources = new HeatSourceSystem();
     this.thermalMapHud = new ThermalMapHud();
+    this.dualBattery = new DualBatterySystem();
     this.levels = new LevelManager();
     this.player = new Player(160, 380);
     this.stateMachine = new StateMachine(GameState.BOOT);
@@ -62,6 +64,7 @@ export class Game {
           this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
           this.bolometerNodes.loadLevel(level);
           this.heatSources.loadLevel(level);
+          this.dualBattery.reset();
           this.stateMachine.transition(GameState.PLAYING, this);
         }
       },
@@ -82,6 +85,7 @@ export class Game {
         this.sensor.update(dt, this.input, this.player, level);
         this.bolometerNodes.update(dt, this.sensor);
         this.heatSources.update(dt, this.sensor);
+        this.dualBattery.update(dt, this.sensor);
 
         if (this.bolometerNodes.allActivated) {
           this.stateMachine.transition(GameState.LEVEL_COMPLETE, this);
@@ -105,6 +109,7 @@ export class Game {
         this.sensor.render(ctx);
         this._renderPlayingHud(ctx, level);
         this.thermalMapHud.render(ctx, this.heatSources, this.bolometerNodes);
+        this.dualBattery.render(ctx);
         this._renderPointerReticle(ctx);
       },
     });
@@ -137,6 +142,7 @@ export class Game {
             this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
             this.bolometerNodes.loadLevel(next);
             this.heatSources.loadLevel(next);
+            this.dualBattery.reset();
             this.stateMachine.transition(GameState.PLAYING, this);
           } else {
             this.stateMachine.transition(GameState.TITLE, this);
