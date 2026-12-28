@@ -5,6 +5,7 @@ import { StateMachine } from './stateMachine.js';
 import { CoveAtmosphere } from '../systems/atmosphere.js';
 import { CoveEnvironment } from '../systems/environment.js';
 import { LevelManager } from '../levels/levelManager.js';
+import { Player } from '../entities/player.js';
 
 /**
  * Core Game controller: owns the main loop, subsystems, and state registrations.
@@ -16,6 +17,7 @@ export class Game {
     this.atmosphere = new CoveAtmosphere();
     this.environment = new CoveEnvironment();
     this.levels = new LevelManager();
+    this.player = new Player(160, 380);
     this.stateMachine = new StateMachine(GameState.BOOT);
 
     this._rafId = null;
@@ -47,6 +49,9 @@ export class Game {
           this.input.wasKeyJustPressed('Space') ||
           this.input.pointer.justPressed
         ) {
+          const level = this.levels.currentLevel;
+          const firstPlat = level.platforms?.[0];
+          this.player.reset(firstPlat ? firstPlat.x + 60 : 160, firstPlat ? firstPlat.y : 380);
           this.stateMachine.transition(GameState.PLAYING, this);
         }
       },
@@ -60,8 +65,10 @@ export class Game {
 
     this.stateMachine.register(GameState.PLAYING, {
       update: (dt) => {
+        const level = this.levels.currentLevel;
         this.atmosphere.update(dt);
         this.environment.update(dt);
+        this.player.update(dt, this.input, level);
 
         if (
           this.input.wasKeyJustPressed('Escape') ||
@@ -74,6 +81,7 @@ export class Game {
         const level = this.levels.currentLevel;
         this.atmosphere.render(ctx, level);
         this.environment.render(ctx, level);
+        this.player.render(ctx);
         this._renderPlayingHud(ctx, level);
         this._renderPointerReticle(ctx);
       },
