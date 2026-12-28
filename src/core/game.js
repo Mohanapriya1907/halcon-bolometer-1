@@ -3,6 +3,7 @@ import { InputManager } from './input.js';
 import { Renderer } from './renderer.js';
 import { StateMachine } from './stateMachine.js';
 import { CoveAtmosphere } from '../systems/atmosphere.js';
+import { CoveEnvironment } from '../systems/environment.js';
 import { LevelManager } from '../levels/levelManager.js';
 
 /**
@@ -13,6 +14,7 @@ export class Game {
     this.renderer = new Renderer(canvas);
     this.input = new InputManager(canvas);
     this.atmosphere = new CoveAtmosphere();
+    this.environment = new CoveEnvironment();
     this.levels = new LevelManager();
     this.stateMachine = new StateMachine(GameState.BOOT);
 
@@ -32,6 +34,7 @@ export class Game {
     this.stateMachine.register(GameState.TITLE, {
       update: (dt) => {
         this.atmosphere.update(dt);
+        this.environment.update(dt);
 
         if (this.input.wasKeyJustPressed('Digit1')) {
           this.levels.selectLevel(0);
@@ -48,7 +51,9 @@ export class Game {
         }
       },
       render: (ctx) => {
-        this.atmosphere.render(ctx, this.levels.currentLevel);
+        const level = this.levels.currentLevel;
+        this.atmosphere.render(ctx, level);
+        this.environment.render(ctx, level);
         this._renderTitleOverlay(ctx);
       },
     });
@@ -56,6 +61,7 @@ export class Game {
     this.stateMachine.register(GameState.PLAYING, {
       update: (dt) => {
         this.atmosphere.update(dt);
+        this.environment.update(dt);
 
         if (
           this.input.wasKeyJustPressed('Escape') ||
@@ -67,6 +73,7 @@ export class Game {
       render: (ctx) => {
         const level = this.levels.currentLevel;
         this.atmosphere.render(ctx, level);
+        this.environment.render(ctx, level);
         this._renderPlayingHud(ctx, level);
         this._renderPointerReticle(ctx);
       },
@@ -84,7 +91,9 @@ export class Game {
         }
       },
       render: (ctx) => {
-        this.atmosphere.render(ctx, this.levels.currentLevel);
+        const level = this.levels.currentLevel;
+        this.atmosphere.render(ctx, level);
+        this.environment.render(ctx, level);
         this._renderDimOverlay(ctx, 'PAUSED', 'Press ESC or P to resume  |  R for Title');
       },
     });
@@ -101,7 +110,9 @@ export class Game {
         }
       },
       render: (ctx) => {
-        this.atmosphere.render(ctx, this.levels.currentLevel);
+        const level = this.levels.currentLevel;
+        this.atmosphere.render(ctx, level);
+        this.environment.render(ctx, level);
         const prompt = this.levels.hasNextLevel()
           ? 'Press ENTER for Next Level'
           : 'All Levels Complete — Press ENTER for Title';
@@ -116,7 +127,9 @@ export class Game {
         }
       },
       render: (ctx) => {
-        this.atmosphere.render(ctx, this.levels.currentLevel);
+        const level = this.levels.currentLevel;
+        this.atmosphere.render(ctx, level);
+        this.environment.render(ctx, level);
         this._renderDimOverlay(ctx, 'SIGNAL LOST', 'Press ENTER or R to return to Title');
       },
     });

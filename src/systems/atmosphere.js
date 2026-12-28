@@ -108,6 +108,28 @@ export class CoveAtmosphere {
     ctx.fillStyle = waterGrad;
     ctx.fillRect(0, waterY, LOGICAL_WIDTH, LOGICAL_HEIGHT - waterY);
 
+    // Animated moon & crystal water reflections
+    ctx.save();
+    for (let i = 0; i < 12; i++) {
+      const y = waterY + 10 + i * 18;
+      const sway = Math.sin(this.time * 1.7 + i * 0.65) * (6 + i * 1.4);
+      const w = Math.max(10, 44 - i * 2.5);
+      ctx.fillStyle = 'rgba(215, 244, 238, 0.16)';
+      ctx.fillRect(moonX - w * 0.5 + sway, y, w, 3);
+    }
+    if (levelConfig?.crystals) {
+      for (const crystal of levelConfig.crystals) {
+        for (let i = 0; i < 5; i++) {
+          const y = waterY + 14 + i * 16;
+          const sway = Math.sin(this.time * 2.1 + i + crystal.x * 0.02) * 5;
+          ctx.fillStyle = crystal.color;
+          ctx.globalAlpha = 0.16 - i * 0.025;
+          ctx.fillRect(crystal.x - 10 + sway, y, 20 - i * 2, 2.5);
+        }
+      }
+    }
+    ctx.restore();
+
     // Subtle animated water shimmer lines
     ctx.strokeStyle = Palette.waterShimmer;
     ctx.lineWidth = 1.5;
@@ -121,6 +143,21 @@ export class CoveAtmosphere {
       ctx.lineTo(x + width, y);
       ctx.stroke();
     }
+
+    // Soft volumetric moonlight beam
+    ctx.save();
+    const beamGrad = ctx.createLinearGradient(moonX, moonY, moonX - 140, waterY + 60);
+    beamGrad.addColorStop(0, 'rgba(215, 244, 238, 0.08)');
+    beamGrad.addColorStop(1, 'rgba(111, 231, 219, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(moonX - 30, moonY + 10);
+    ctx.lineTo(moonX + 30, moonY + 10);
+    ctx.lineTo(moonX + 120, waterY + 80);
+    ctx.lineTo(moonX - 240, waterY + 80);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
     // 5. Drifting bioluminescent spores
     for (const spore of this.spores) {
