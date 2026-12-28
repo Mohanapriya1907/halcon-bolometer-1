@@ -24,6 +24,16 @@ export class DualBatterySystem {
     return this.cells[1].charge > 2;
   }
 
+  canDash(cost = 25) {
+    return this.cells[1].charge >= cost;
+  }
+
+  consumeDash(cost = 25) {
+    if (!this.canDash(cost)) return false;
+    this.cells[1].charge = Math.max(0, this.cells[1].charge - cost);
+    return true;
+  }
+
   update(dt, sensor) {
     this.time += dt;
     const [cellA, cellB] = this.cells;

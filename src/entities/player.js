@@ -25,7 +25,16 @@ export class Player {
     this.facing = 1; // 1 = right, -1 = left
     this.onGround = false;
     this.animTime = 0;
-    this.state = 'idle'; // 'idle' | 'run' | 'jump'
+    this.state = 'idle'; // 'idle' | 'run' | 'jump' | 'dash'
+
+    // Dash tuning
+    this.dashSpeed = 680;
+    this.dashDuration = 0.18;
+    this.dashCooldown = 0.65;
+    this.dashEnergyCost = 25;
+    this.dashTimer = 0;
+    this.dashCooldownTimer = 0;
+    this.dashTrail = [];
   }
 
   reset(x = 160, y = 380) {
@@ -37,17 +46,54 @@ export class Player {
     this.onGround = false;
     this.animTime = 0;
     this.state = 'idle';
+    this.dashTimer = 0;
+    this.dashCooldownTimer = 0;
+    this.dashTrail = [];
   }
 
-  update(dt, input, levelConfig) {
+  update(dt, input, levelConfig, dualBattery = null) {
     this.animTime += dt;
+    if (this.dashCooldownTimer > 0) {
+      this.dashCooldownTimer = Math.max(0, this.dashCooldownTimer - dt);
+    }
+
+    // Fade existing dash trail
+    for (let i = this.dashTrail.length - 1; i >= 0; i--) {
+      this.dashTrail[i].alpha -= dt * 4.5;
+      if (this.dashTrail[i].alpha <= 0) {
+        this.dashTrail.splice(i, 1);
+      }
+    }
 
     // 1. Horizontal input (WASD + Arrow keys)
     let moveDir = 0;
     if (input.isKeyDown('KeyA') || input.isKeyDown('ArrowLeft')) moveDir -= 1;
     if (input.isKeyDown('KeyD') || input.isKeyDown('ArrowRight')) moveDir += 1;
 
-    if (moveDir !== 0) {
+    // 1b. High-speed Dash activation (Shift or Space)
+    const dashPressed =
+      input.wasKeyJustPressed('ShiftLeft') ||
+      input.wasKeyJustPressed('ShiftRight') ||
+      input.wasKeyJustPressed('Space');
+
+    if (
+      dashPressed &&
+      this.dashTimer <= 0 &&
+      this.dashCooldownTimer <= 0 &&
+      (!dualBattery || dualBattery.consumeDash(this.dashEnergyCost))
+    ) {
+      const dir = moveDir !== 0 ? moveDir : this.facing;
+      this.facing = dir;
+      this.vx = dir * this.dashSpeed;
+      this.vy = 0;
+      this.dashTimer = this.dashDuration;
+      this.dashCooldownTimer = this.dashCooldown;
+    }
+
+    if (this.dashTimer > 0) {
+      this.dashTimer = Math.max(0, this.dashTimer - dt);
+      this.dashTrail.push({ x: this.x, y: this.y, facing: this.facing, alpha: 0.55 });
+    } else if (moveDir !== 0) {
       this.facing = moveDir;
       this.vx += moveDir * this.accel * dt;
       if (Math.abs(this.vx) > this.maxSpeed) {
@@ -63,19 +109,20 @@ export class Player {
       }
     }
 
-    // 2. Jump input (W, ArrowUp, Space)
+    // 2. Jump input (W, ArrowUp)
     const jumpPressed =
       input.wasKeyJustPressed('KeyW') ||
-      input.wasKeyJustPressed('ArrowUp') ||
-      input.wasKeyJustPressed('Space');
+      input.wasKeyJustPressed('ArrowUp');
 
     if (jumpPressed && this.onGround) {
       this.vy = -this.jumpSpeed;
       this.onGround = false;
     }
 
-    // 3. Apply gravity
-    this.vy += this.gravity * dt;
+    // 3. Apply gravity (reduced during dash)
+    if (this.dashTimer <= 0) {
+      this.vy += this.gravity * dt;
+    }
 
     // 4. Integrate & resolve collisions
     const prevBottom = this.y;
@@ -126,7 +173,9 @@ export class Player {
     }
 
     // 5. Animation state
-    if (!this.onGround) {
+    if (this.dashTimer > 0) {
+      this.state = 'dash';
+    } else if (!this.onGround) {
       this.state = 'jump';
     } else if (Math.abs(this.vx) > 15) {
       this.state = 'run';
@@ -136,6 +185,23 @@ export class Player {
   }
 
   render(ctx) {
+    // Render dash afterimage trails
+    for (const ghost of this.dashTrail) {
+      ctx.save();
+      ctx.translate(ghost.x, ghost.y);
+      ctx.scale(ghost.facing, 1);
+      ctx.globalAlpha = ghost.alpha * 0.55;
+      ctx.fillStyle = Palette.tealRune;
+      ctx.beginPath();
+      ctx.moveTo(-9, -34);
+      ctx.lineTo(9, -34);
+      ctx.lineTo(12, -13);
+      ctx.lineTo(-12, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.scale(this.facing, 1);

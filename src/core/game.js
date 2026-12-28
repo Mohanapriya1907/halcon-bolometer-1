@@ -81,7 +81,7 @@ export class Game {
         const level = this.levels.currentLevel;
         this.atmosphere.update(dt);
         this.environment.update(dt);
-        this.player.update(dt, this.input, level);
+        this.player.update(dt, this.input, level, this.dualBattery);
         this.sensor.update(dt, this.input, this.player, level);
         this.bolometerNodes.update(dt, this.sensor);
         this.heatSources.update(dt, this.sensor);
